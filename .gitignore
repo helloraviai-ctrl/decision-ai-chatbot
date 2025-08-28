@@ -1,0 +1,11 @@
+# Local Netlify folder
+.netlify
+# dependencies
+/node_modules
+
+# build output
+/dist
+/.netlify
+
+# local env
+.env
