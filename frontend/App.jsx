@@ -28,6 +28,7 @@ I'll analyze your decision using proven frameworks, identify potential biases, a
   const [loading, setLoading] = useState(false);
   const [decisionType, setDecisionType] = useState("");
   const [showFrameworks, setShowFrameworks] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -37,6 +38,25 @@ I'll analyze your decision using proven frameworks, identify potential biases, a
   useEffect(() => {
     scrollToBottom();
   }, [messages]);
+
+  // Close sidebar when clicking outside on mobile
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (sidebarOpen && window.innerWidth <= 768) {
+        const sidebar = document.querySelector('.sidebar');
+        const menuToggle = document.querySelector('.mobile-menu-toggle');
+        
+        if (sidebar && !sidebar.contains(event.target) && !menuToggle.contains(event.target)) {
+          setSidebarOpen(false);
+        }
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [sidebarOpen]);
 
   const handleSend = async () => {
     if (!input.trim()) return;
@@ -72,17 +92,34 @@ I'll analyze your decision using proven frameworks, identify potential biases, a
 
   const handleQuickQuestion = (question) => {
     setInput(question);
+    setSidebarOpen(false); // Close sidebar on mobile after selection
   };
 
   const handleFrameworkSelect = (framework) => {
     const frameworkMessage = `I'd like to use the ${framework.name} framework to analyze my decision. ${framework.description}`;
     setInput(frameworkMessage);
     setShowFrameworks(false);
+    setSidebarOpen(false); // Close sidebar on mobile after selection
+  };
+
+  const toggleSidebar = () => {
+    setSidebarOpen(!sidebarOpen);
+  };
+
+  const closeSidebar = () => {
+    setSidebarOpen(false);
   };
 
   return (
     <div className="app-container">
-      <aside className="sidebar">
+      <button 
+        className="mobile-menu-toggle"
+        onClick={toggleSidebar}
+        aria-label="Toggle menu"
+      >
+        ☰
+      </button>
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`}>
         <div className="sidebar-header">
           <h2>🧠 Decision Coach Pro</h2>
           <p>Your AI decision-making consultant</p>
